@@ -6,90 +6,147 @@ import { loadBook, addLog, photoHTML, escapeHTML, LANG_CODES } from "./store.js"
 
 const CHARACTER = "meera";
 const VOICE = "aurivox-1/meera";
-const HINTS = ["Who is Ravi?", "What day is it today?", "Where is Suresh?", "Can we play a game?"];
+const HINTS = ["Who is Ravi?", "What day is it?", "Where is Suresh?", "Can we play a game?"];
 
 const $ = (id) => document.getElementById(id);
 const book = loadBook();
 const byId = Object.fromEntries(book.memories.map((m) => [m.id, m]));
+const visited = new Set();
 
 let client = null;
 let avatar = null;
 
-// ---- the room follows the day: light and words change with the hour ----
+// ---- the room follows the day ----
 
 function daypart(h = new Date().getHours()) {
   return h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : h < 20 ? "evening" : "night";
 }
+const ICON = { morning: "☀", afternoon: "☀", evening: "☾", night: "☾" };
 
 function tick() {
   const now = new Date();
-  document.body.dataset.daypart = daypart();
+  const part = daypart();
+  document.body.dataset.daypart = part;
   const time = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  $("clock").innerHTML = `<b>${time}</b><span>${now.toLocaleDateString("en-IN", { weekday: "long" })} ${daypart()}</span>`;
+  $("clock").innerHTML = `<span class="icon">${ICON[part]}</span> ${now.toLocaleDateString("en-IN", { weekday: "long" })} · ${part} · <b>${time}</b>`;
 }
 tick();
 setInterval(tick, 30_000);
+
+function renderHearts() {
+  const n = book.memories.length;
+  $("hearts").innerHTML = `<span class="icon">♥</span> ${visited.size} / ${n} memories`;
+}
+renderHearts();
 
 function setState(state, presence) {
   document.body.dataset.state = state;
   if (presence) $("presence").textContent = presence;
 }
 
-// ---- what the brain puts on the table ----
+// ---- a soft two-note chime when a card arrives (no audio files) ----
 
-function show(html) {
-  const stage = $("stage");
-  stage.innerHTML = html;
-  stage.firstElementChild?.classList.add("arrive");
+let soundOn = true;
+let audio = null;
+function chime() {
+  if (!soundOn) return;
+  try {
+    audio ??= new AudioContext();
+    const t = audio.currentTime;
+    for (const [i, f] of [659.25, 987.77].entries()) {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * 0.09);
+      g.gain.linearRampToValueAtTime(0.05, t + i * 0.09 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.9);
+      o.connect(g).connect(audio.destination);
+      o.start(t + i * 0.09);
+      o.stop(t + i * 0.09 + 1);
+    }
+  } catch {}
+}
+$("sound").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("sound").setAttribute("aria-pressed", soundOn);
+  $("sound").textContent = soundOn ? "♪ Sound on" : "♪ Sound off";
+});
+
+// ---- the dialogue box types like a game ----
+
+let typing = 0;
+function typeOut(el, text) {
+  const run = ++typing;
+  el.textContent = "";
+  document.body.classList.add("typing");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    el.textContent = text;
+    return document.body.classList.remove("typing");
+  }
+  let i = 0;
+  const step = () => {
+    if (run !== typing) return;
+    el.textContent = text.slice(0, ++i);
+    if (i < text.length) setTimeout(step, 28);
+    else document.body.classList.remove("typing");
+  };
+  step();
 }
 
-function print(m, { hidden = false, tilt = 0 } = {}) {
+// ---- cards on the stage ----
+
+const SPARKLES = `<span class="sparkles" aria-hidden="true">${"<i>✦</i>".repeat(6)}</span>`;
+
+function show(html, { ding = true } = {}) {
+  $("stage").innerHTML = html;
+  if (ding) chime();
+}
+
+function card(m, { hidden = false, small = false } = {}) {
   return `
-    <figure class="print ${m.id === "wedding" ? "sepia" : ""}" style="--tilt:${tilt}deg">
-      ${photoHTML(m, "print-photo")}
-      <figcaption>${hidden ? "Who is this?" : escapeHTML(m.name)}</figcaption>
-    </figure>`;
+    <article class="card ${small ? "small" : ""} ${hidden ? "mystery" : ""} ${m.id === "wedding" ? "sepia" : ""}">
+      <div class="card-top">${hidden ? "? ? ?" : `✦ ${escapeHTML(m.name)} ✦`}</div>
+      <div class="card-photo">${photoHTML(m, "card-img")}</div>
+      <div class="card-sub">${hidden ? "Who is this?" : escapeHTML(m.relation)}</div>
+      ${small ? "" : SPARKLES}
+    </article>`;
 }
 
 function showMemory({ memory_id, reveal }) {
   const m = byId[memory_id];
   if (!m) return;
-  show(`
-    <article class="memory ${reveal ? "" : "guessing"}">
-      ${print(m, { hidden: !reveal, tilt: -2.5 })}
-      <div class="memory-words">
-        ${reveal
-          ? `<p class="eyebrow">${escapeHTML(m.relation)}</p>
-             <h1>${escapeHTML(m.name)}</h1>
-             <p class="story">${escapeHTML(m.story)}</p>`
-          : `<p class="eyebrow">A little game</p><h1>Do you know who this is?</h1><p class="story">Take your time. There is no hurry.</p>`}
-      </div>
-    </article>`);
+  if (reveal) {
+    visited.add(memory_id);
+    renderHearts();
+  }
+  show(`<div class="deal one">${card(m, { hidden: !reveal })}</div>`);
 }
 
 function showFamily() {
-  const tilts = [-3, 2, -1.5, 3, -2, 1.5, -2.5, 2.5];
-  show(`
-    <article class="family">
-      <h1>Your people</h1>
-      <div class="table">${book.memories.map((m, i) => print(m, { tilt: tilts[i % tilts.length] })).join("")}</div>
-    </article>`);
+  book.memories.forEach((m) => visited.add(m.id));
+  renderHearts();
+  show(`<div class="deal hand">${book.memories.map((m, i) => `<div style="--i:${i}">${card(m, { small: true })}</div>`).join("")}</div>`);
 }
 
-function showToday() {
+function showToday({ ding = true } = {}) {
   const now = new Date();
-  show(`
-    <article class="today">
-      <div class="calendar" aria-label="${now.toDateString()}">
-        <div class="cal-month">${now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</div>
-        <div class="cal-day">${now.getDate()}</div>
-        <div class="cal-weekday">${now.toLocaleDateString("en-IN", { weekday: "long" })}</div>
-      </div>
-      <div class="note">
-        <p class="note-hand">Good ${daypart()}, ${escapeHTML(book.patient_name)}</p>
-        <p>${escapeHTML(book.today)}</p>
-      </div>
-    </article>`);
+  show(
+    `<div class="deal one">
+      <article class="card today-card">
+        <div class="card-top">✦ TODAY ✦</div>
+        <div class="cal">
+          <div class="cal-month">${now.toLocaleDateString("en-IN", { month: "long" })}</div>
+          <div class="cal-day">${now.getDate()}</div>
+          <div class="cal-week">${now.toLocaleDateString("en-IN", { weekday: "long" })}</div>
+        </div>
+        <p class="card-story">${escapeHTML(book.today)}</p>
+        ${SPARKLES}
+      </article>
+    </div>`,
+    { ding },
+  );
 }
 
 const COMMANDS = {
@@ -101,13 +158,13 @@ const COMMANDS = {
 };
 
 // For testing without a mic: __ml.client.sendText("Who is Ravi?") or __ml.commands.show_family().
-window.__ml = { get client() { return client; }, commands: COMMANDS };
+window.__ml = { get client() { return client; }, commands: COMMANDS, say: (t) => typeOut($("caption"), t) };
 
-// ---- things to say: tapping one says it for you (some people find tapping easier than talking) ----
+// ---- quick lines: tapping one says it for you ----
 
-$("hints").innerHTML = HINTS.map((h) => `<button type="button" class="hint" data-say="${escapeHTML(h)}">“${escapeHTML(h)}”</button>`).join("");
+$("hints").innerHTML = HINTS.map((h) => `<button type="button" class="chip" data-say="${escapeHTML(h)}">${escapeHTML(h)}</button>`).join("");
 $("hints").addEventListener("click", (e) => {
-  const text = e.target.closest(".hint")?.dataset.say;
+  const text = e.target.closest(".chip")?.dataset.say;
   if (!text || !client) return;
   $("you-said").textContent = text;
   client.sendText(text);
@@ -116,10 +173,14 @@ $("hints").addEventListener("click", (e) => {
 // ---- the call ----
 
 preloadAvatar(CHARACTER);
-showToday();
+showToday({ ding: false });
 showStill();
+greetIdle();
 
-// Before a call, the arch shows Meera's portrait.
+function greetIdle() {
+  typeOut($("caption"), `Hello, ${book.patient_name}! Press “Talk to Meera” whenever you'd like a chat.`);
+}
+
 async function showStill() {
   try {
     const c = (await listCharacters()).find((c) => c.name === CHARACTER);
@@ -134,7 +195,8 @@ function setStatus(text) {
 async function start() {
   if (!AGENT_ID || !PUBLISHABLE_KEY) return setStatus("Add the agent id and publishable key in config.js first.");
   $("talk").disabled = true;
-  setState("connecting", "Calling Meera…");
+  setState("connecting", "Meera is coming…");
+  typeOut($("caption"), "Just a moment…");
   setStatus("If your browser asks, allow the microphone.");
 
   const code = LANG_CODES[book.language] ?? "en";
@@ -161,9 +223,9 @@ async function start() {
 
   client = new PipecatClient({ transport: createVoqalizeTransport(), enableMic: true });
   client.on(RTVIEvent.UICommand, ({ command, payload }) => COMMANDS[command]?.(payload ?? {}));
-  client.on(RTVIEvent.BotTranscript, ({ text }) => ($("caption").textContent = text));
+  client.on(RTVIEvent.BotTranscript, ({ text }) => typeOut($("caption"), text));
   client.on(RTVIEvent.UserTranscript, ({ text, final }) => final && ($("you-said").textContent = text));
-  client.on(RTVIEvent.BotStartedSpeaking, () => setState("speaking", "Meera is speaking"));
+  client.on(RTVIEvent.BotStartedSpeaking, () => setState("speaking", "Meera"));
   client.on(RTVIEvent.BotStoppedSpeaking, () => setState("listening", "Meera is listening"));
   client.on(RTVIEvent.Disconnected, () => stopped());
   $("face").innerHTML = "";
@@ -198,11 +260,11 @@ function stopped() {
   client = null;
   showStill();
   setStatus("");
-  setState("idle", "Meera is here");
+  setState("idle", "Meera");
   $("talk").querySelector(".talk-label").textContent = "Talk to Meera";
   $("talk").disabled = false;
-  $("caption").textContent = "";
   $("you-said").textContent = "";
+  greetIdle();
 }
 
 $("talk").addEventListener("click", () =>
@@ -215,9 +277,10 @@ $("talk").addEventListener("click", () =>
       }),
 );
 
-// ---- the first visit explains whose tablet this is ----
+// ---- title screen on the first visit ----
 
 $("about-open").addEventListener("click", () => $("about").showModal());
+
 try {
   if (!localStorage.getItem("memory-lane-seen-about")) {
     $("about").showModal();
