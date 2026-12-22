@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Lane: Family</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23b5532f%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="care">
+  <header class="bar">
+    <div class="brand">Memory Lane <span>Family page</span></div>
+    <a class="care-link" href="index.html">Back to Meera</a>
+  </header>
+
+  <main class="care-main">
+    <section class="panel">
+      <h2>Who Meera is talking to</h2>
+      <div class="row">
+        <label>Their name <input id="patient_name" autocomplete="off"></label>
+        <label>Language <select id="language"></select></label>
+      </div>
+      <label>Today (where they are, who is coming, what is planned)
+        <textarea id="today" rows="3"></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>The memory book</h2>
+        <button id="add" class="btn">Add a memory</button>
+      </div>
+      <p class="hint">People, places and moments. The <b>guidance</b> tells Meera how to talk about each one, for example a loved one who has passed away.</p>
+      <div id="memories" class="memories"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>What came up</h2>
+        <button id="clear-log" class="btn ghost">Clear</button>
+      </div>
+      <p class="hint">Meera leaves quiet notes here: questions asked again and again, moments of confusion or distress, and happy ones.</p>
+      <ul id="log" class="log"></ul>
+    </section>
+
+    <p class="footer-actions"><button id="reset" class="btn ghost">Reset to the sample family</button> <span id="saved" class="saved" role="status"></span></p>
+  </main>
+
+  <template id="memory-form">
+    <form class="memory-edit">
+      <label class="photo-pick"><span class="photo-slot"></span><input type="file" accept="image/*" hidden><span class="photo-hint">Change photo</span></label>
+      <div class="fields">
+        <div class="row">
+          <label>Name <input name="name" required></label>
+          <label>Who they are <input name="relation"></label>
+        </div>
+        <label>The story <textarea name="story" rows="3"></textarea></label>
+        <label>Guidance for Meera <textarea name="guidance" rows="2" placeholder="Optional. e.g. He passed away in 2019; don't say so, talk about happy times."></textarea></label>
+        <button type="button" class="btn ghost remove">Remove</button>
+      </div>
+    </form>
+  </template>
+
+  <script type="module" src="care.js"></script>
+</body>
+</html>
