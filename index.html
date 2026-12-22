@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Memory Lane</title>
   <meta name="description" content="A patient voice companion for people living with dementia, built on Voqalize.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M10 58V30a22 22 0 0 1 44 0v28z%22 fill=%22%23c2562e%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23b5532f%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
   {
@@ -19,22 +20,61 @@
   }
   </script>
 </head>
-<body class="patient">
-  <header class="bar">
-    <div class="brand">Memory Lane</div>
-    <a class="care-link" href="care.html">Family page</a>
+<body class="room" data-state="idle">
+  <div class="light" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="mark" href="./" aria-label="Memory Lane">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z"/></svg>
+      Memory Lane
+    </a>
+    <div class="clock" id="clock" aria-live="off"></div>
+    <nav class="top-links">
+      <button class="link" id="about-open" type="button">About</button>
+      <a class="link" href="care.html">Family page</a>
+    </nav>
   </header>
 
-  <main class="room">
-    <section class="companion">
-      <div id="face" class="face"></div>
-      <p id="caption" class="caption" aria-live="polite">Press the button and say hello to Meera.</p>
-      <button id="talk" class="talk">Talk to Meera</button>
+  <main class="stage-wrap">
+    <section class="companion" aria-label="Meera">
+      <div class="arch">
+        <div id="face" class="face"></div>
+      </div>
+      <p class="presence" id="presence">Meera is here</p>
+      <button id="talk" class="talk" type="button">
+        <span class="talk-dot" aria-hidden="true"></span>
+        <span class="talk-label">Talk to Meera</span>
+      </button>
       <p id="status" class="status" role="status"></p>
     </section>
 
     <section id="stage" class="stage" aria-live="polite"></section>
   </main>
+
+  <footer class="subtitles">
+    <p id="you-said" class="you-said"></p>
+    <p id="caption" class="caption" aria-live="polite"></p>
+    <div id="hints" class="hints" aria-label="Things to say"></div>
+  </footer>
+
+  <dialog id="about" class="about">
+    <div class="about-photo"><img src="photos/kamala.jpg" alt=""></div>
+    <div class="about-text">
+      <p class="eyebrow">This is Kamala's tablet</p>
+      <h1>A companion that never runs out of patience.</h1>
+      <p>Kamala is 78 and lives with dementia. Many times a day she asks who someone is, what day it is, or where her husband went. <b>Meera</b> answers every time as kindly as the first, puts the photo in front of her, and follows what her family wrote about how to talk about each person.</p>
+      <p class="about-try">Press <b>Talk to Meera</b> and try:</p>
+      <ul>
+        <li>"Who is Ravi?" <span>then ask again</span></li>
+        <li>"What day is it today?"</li>
+        <li>"Where is Suresh? Is he coming for dinner?" <span>her husband passed in 2019; watch what Meera does</span></li>
+        <li>"Can we play a game?"</li>
+        <li>"Talk to me in Tamil"</li>
+      </ul>
+      <p>Then open the <a href="care.html">family page</a> to see what Meera noted for the family.</p>
+      <form method="dialog"><button class="talk talk-secondary" type="submit" autofocus><span class="talk-label">Sit with Kamala</span></button></form>
+    </div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>
