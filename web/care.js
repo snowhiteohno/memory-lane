@@ -43,10 +43,15 @@ function renderJournal() {
   const log = loadLog();
   const week = log.filter((e) => Date.now() - new Date(e.at) < 7 * 864e5);
   const count = (...kinds) => week.filter((e) => kinds.includes(e.kind)).length;
-  $("tiles").innerHTML = `
-    <div class="tile repeat"><b>${count("repeat")}</b><span>questions asked again this week</span></div>
-    <div class="tile comfort"><b>${count("distress", "confusion", "need", "asked_for")}</b><span>moments that needed comfort</span></div>
-    <div class="tile joy"><b>${count("joy")}</b><span>happy moments</span></div>`;
+  const repeats = count("repeat");
+  const comfort = count("distress", "confusion", "need", "asked_for");
+  const joy = count("joy");
+  $("tiles").innerHTML = `<p class="week-summary">
+    <span class="week-label">Over the last seven days</span>
+    <span><strong>${repeats}</strong> ${repeats === 1 ? "question" : "questions"} asked again</span>
+    <span><strong>${comfort}</strong> ${comfort === 1 ? "moment" : "moments"} needing comfort</span>
+    <span><strong>${joy}</strong> happy ${joy === 1 ? "moment" : "moments"}</span>
+  </p>`;
 
   if (!log.length) {
     $("journal").innerHTML = `<p class="journal-empty">Nothing yet. After ${escapeHTML(book.patient_name)} talks with Meera, what came up appears here.</p>`;
@@ -61,7 +66,7 @@ function renderJournal() {
     rows.push(`
       <li class="entry k-${escapeHTML(e.kind)}">
         <time>${d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time>
-        <span class="what"><span class="tag">${LABEL[e.kind] ?? escapeHTML(e.kind)}</span>${escapeHTML(e.text)}</span>
+        <span class="what"><span class="tag">${LABEL[e.kind] ?? escapeHTML(e.kind)}</span><span class="entry-note">${escapeHTML(e.text)}</span></span>
       </li>`);
   }
   $("journal").innerHTML = `<ul class="journal">${rows.join("")}</ul>`;
@@ -78,12 +83,12 @@ function renderAlbum() {
         (m, i) => `
       <button class="print" type="button" data-id="${escapeHTML(m.id)}" style="--tilt:${TILTS[i % TILTS.length]}deg">
         ${photoHTML(m, "print-photo")}
-        ${m.guidance ? `<span class="guided">Guided</span>` : ""}
-        <figcaption>${escapeHTML(m.name || "Untitled")}</figcaption>
+        <span class="print-name">${escapeHTML(m.name || "Untitled")}</span>
         <span class="sub">${escapeHTML(m.relation)}</span>
+        ${m.guidance ? `<span class="guided">Guidance added</span>` : ""}
       </button>`,
       )
-      .join("") + `<button class="add-card" type="button" id="add"><b>+</b>Add a memory</button>`;
+      .join("") + `<button class="add-card" type="button" id="add">Add a memory</button>`;
 }
 
 $("album").addEventListener("click", (e) => {
@@ -101,6 +106,8 @@ function openEditor(m) {
   editing = m;
   const form = $("editor-form");
   form.reset();
+  $("editor-feedback").textContent = "";
+  form.elements.name.setCustomValidity("");
   for (const key of ["name", "relation", "story", "guidance"]) form.elements[key].value = m?.[key] ?? "";
   draftPhoto = m?.photo ?? "";
   $("editor-title").textContent = m ? `Editing ${m.name}` : "A new memory";
@@ -115,21 +122,43 @@ function paintEditorPhoto() {
   $("editor-caption").textContent = name;
 }
 
-$("editor-form").elements.name.addEventListener("input", paintEditorPhoto);
+$("editor-form").elements.name.addEventListener("input", () => {
+  $("editor-form").elements.name.setCustomValidity("");
+  paintEditorPhoto();
+});
+$("choose-photo").addEventListener("click", () => $("editor-file").click());
 $("editor-file").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  draftPhoto = await shrink(file);
-  paintEditorPhoto();
+  try {
+    draftPhoto = await shrink(file);
+    $("editor-feedback").textContent = "";
+    paintEditorPhoto();
+  } catch {
+    $("editor-feedback").textContent = "That photo could not be opened. Please choose another image.";
+  }
 });
 
-$("editor-form").addEventListener("submit", () => {
+$("editor-form").addEventListener("submit", (event) => {
+  event.preventDefault();
   const f = $("editor-form").elements;
   const fields = { name: f.name.value.trim(), relation: f.relation.value.trim(), story: f.story.value.trim(), guidance: f.guidance.value.trim(), photo: draftPhoto };
-  if (editing) Object.assign(editing, fields);
-  else book.memories.push({ id: `m${Date.now().toString(36)}`, ...fields });
-  save();
-  renderAlbum();
+  if (!fields.name) {
+    f.name.setCustomValidity("Enter a name for this memory.");
+    return f.name.reportValidity();
+  }
+  const memories = editing
+    ? book.memories.map((m) => m.id === editing.id ? { ...m, ...fields } : m)
+    : [...book.memories, { id: `m${Date.now().toString(36)}`, ...fields }];
+  try {
+    saveBook({ ...book, memories });
+    book = { ...book, memories };
+    renderAlbum();
+    $("editor").close();
+    $("saved").textContent = "Saved";
+  } catch {
+    $("editor-feedback").textContent = "This memory was not saved. Try a smaller photo or free some space on this device.";
+  }
 });
 
 $("editor-cancel").addEventListener("click", () => $("editor").close());

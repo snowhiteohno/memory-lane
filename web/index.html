@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Memory Lane</title>
   <meta name="description" content="A patient voice companion for people living with dementia, built on Voqalize.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 56S6 40 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 34-26 34z%22 fill=%22%23e2674a%22/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ebe6d8'/%3E%3Ctext x='12' y='47' font-family='Georgia' font-size='46' fill='%233b4940'%3EM%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/mylapore-day.webp">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
   {
@@ -21,189 +22,65 @@
   </script>
 </head>
 <body class="game" data-state="idle">
-
-  <!-- The room. Colours come from CSS variables, so the window, the light and the lamp follow the time of day. -->
-  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <pattern id="paper" width="64" height="64" patternUnits="userSpaceOnUse">
-        <rect width="64" height="64" fill="var(--wall)"/>
-        <circle cx="16" cy="16" r="3.2" fill="var(--wall-dot)"/>
-        <circle cx="48" cy="48" r="3.2" fill="var(--wall-dot)"/>
-        <path d="M44 14c3-5 9-5 9 0s-9 9-9 9-9-4-9-9 6-5 9 0z" transform="translate(-28 26) scale(.55)" fill="var(--wall-dot)"/>
-      </pattern>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="var(--sky-1)"/>
-        <stop offset="1" stop-color="var(--sky-2)"/>
-      </linearGradient>
-      <radialGradient id="lampGlow">
-        <stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/>
-        <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
-      </radialGradient>
-      <clipPath id="win"><rect x="610" y="118" width="380" height="330" rx="26"/></clipPath>
-      <clipPath id="f1"><rect x="0" y="0" width="120" height="140" rx="6"/></clipPath>
-      <clipPath id="f2"><rect x="0" y="0" width="150" height="120" rx="6"/></clipPath>
-      <clipPath id="f3"><rect x="0" y="0" width="110" height="130" rx="6"/></clipPath>
-    </defs>
-
-    <!-- wall and floor -->
-    <rect width="1600" height="660" fill="url(#paper)"/>
-    <rect y="636" width="1600" height="26" fill="var(--trim)"/>
-    <rect y="660" width="1600" height="240" fill="var(--floor)"/>
-    <g stroke="var(--floor-line)" stroke-width="4" opacity=".55">
-      <path d="M0 720H1600M0 790H1600M0 860H1600"/>
-      <path d="M210 660v60M640 660v60M1090 660v60M1450 660v60M420 720v70M880 720v70M1300 720v70M120 790v70M560 790v70M1010 790v70M1500 790v70"/>
-    </g>
-
-    <!-- window: the sky is the real time of day -->
-    <rect x="590" y="98" width="420" height="370" rx="38" fill="var(--frame)"/>
-    <g clip-path="url(#win)">
-      <rect x="610" y="118" width="380" height="330" fill="url(#sky)"/>
-      <g class="sun"><circle cx="890" cy="210" r="44" fill="#ffd24a"/><circle cx="890" cy="210" r="64" fill="#ffd24a" opacity=".25"/></g>
-      <g class="moon"><circle cx="880" cy="200" r="38" fill="#fff4c9"/><circle cx="898" cy="188" r="34" fill="var(--sky-1)"/></g>
-      <g class="stars" fill="#fff6d8">
-        <circle cx="680" cy="170" r="3"/><circle cx="760" cy="230" r="2.4"/><circle cx="700" cy="300" r="2.6"/><circle cx="820" cy="150" r="2"/><circle cx="950" cy="300" r="2.8"/><circle cx="790" cy="340" r="2"/>
-      </g>
-      <g class="clouds" fill="#fff" opacity=".9">
-        <g class="cloud-a"><ellipse cx="700" cy="250" rx="58" ry="22"/><ellipse cx="730" cy="232" rx="34" ry="26"/></g>
-        <g class="cloud-b"><ellipse cx="900" cy="330" rx="48" ry="18"/><ellipse cx="880" cy="316" rx="28" ry="20"/></g>
-      </g>
-      <path d="M610 448c60-60 120-40 180-70s130-20 200-60v130H610z" fill="var(--hill)"/>
-      <path d="M610 448c80-30 140-10 220-40s110 0 160-20v60H610z" fill="var(--hill-2)"/>
-    </g>
-    <rect x="796" y="118" width="12" height="330" fill="var(--frame)"/>
-    <rect x="610" y="278" width="380" height="12" fill="var(--frame)"/>
-    <rect x="570" y="460" width="460" height="26" rx="13" fill="var(--frame-dark)"/>
-    <!-- curtains -->
-    <path d="M560 84h90c-6 120 10 260 -20 400h-70z" fill="var(--curtain)"/>
-    <path d="M1040 84h-90c6 120 -10 260 20 400h70z" fill="var(--curtain)"/>
-    <path d="M556 70h488v34c-20 18-41 18-61 0-20 18-41 18-61 0-20 18-41 18-61 0-20 18-41 18-61 0-20 18-41 18-61 0-20 18-41 18-61 0-20 18-41 18-61 0-20 18-41 18-61 0z" fill="var(--curtain-dark)"/>
-    <!-- plant on the sill -->
-    <g transform="translate(930 372)">
-      <path d="M30 88h50l-8 -42h-34z" transform="translate(0 0)" fill="#d9784f"/>
-      <rect x="24" y="40" width="62" height="14" rx="6" fill="#c3643e"/>
-      <g fill="#6fae5a"><ellipse cx="40" cy="20" rx="12" ry="26" transform="rotate(-28 40 20)"/><ellipse cx="70" cy="18" rx="12" ry="26" transform="rotate(26 70 18)"/><ellipse cx="55" cy="6" rx="12" ry="30"/></g>
-      <g fill="#89c46e"><ellipse cx="46" cy="26" rx="7" ry="16" transform="rotate(-28 46 26)"/><ellipse cx="64" cy="24" rx="7" ry="16" transform="rotate(26 64 24)"/></g>
-    </g>
-
-    <!-- family photos on the wall -->
-    <g transform="translate(1060 26) scale(.64)">
-    <path d="M110 150c120 30 300 30 420 0" fill="none" stroke="var(--trim)" stroke-width="3"/>
-    <g transform="translate(130 158) rotate(-6)">
-      <rect x="-12" y="-12" width="144" height="164" rx="10" fill="var(--frame)"/>
-      <image href="photos/ravi.jpg" width="120" height="140" preserveAspectRatio="xMidYMid slice" clip-path="url(#f1)"/>
-    </g>
-    <g transform="translate(290 182) rotate(3)">
-      <rect x="-12" y="-12" width="174" height="144" rx="10" fill="var(--frame-dark)"/>
-      <image href="photos/wedding.jpg" width="150" height="120" preserveAspectRatio="xMidYMid slice" clip-path="url(#f2)" style="filter:sepia(.6)"/>
-    </g>
-    <g transform="translate(160 352) rotate(4)">
-      <rect x="-12" y="-12" width="134" height="154" rx="10" fill="var(--frame-dark)"/>
-      <image href="photos/anjali.jpg" width="110" height="130" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3)"/>
-    </g>
-    <g transform="translate(330 372) rotate(-4)">
-      <rect x="-12" y="-12" width="134" height="154" rx="10" fill="var(--frame)"/>
-      <image href="photos/suresh.jpg" width="110" height="130" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3)"/>
-    </g>
-    </g>
-
-    <!-- shelf with a radio and books -->
-    <g transform="translate(1150 330)">
-      <rect x="0" y="120" width="280" height="18" rx="8" fill="var(--frame-dark)"/>
-      <rect x="20" y="40" width="26" height="80" rx="4" fill="#e2674a"/>
-      <rect x="50" y="52" width="22" height="68" rx="4" fill="#7cc2d6"/>
-      <rect x="76" y="34" width="28" height="86" rx="4" fill="#f4c542"/>
-      <rect x="108" y="60" width="20" height="60" rx="4" fill="#8fbf6a" transform="rotate(10 118 90)"/>
-      <rect x="160" y="62" width="100" height="58" rx="14" fill="#b9775a"/>
-      <circle cx="190" cy="91" r="16" fill="#fbe7cf"/><circle cx="190" cy="91" r="6" fill="#b9775a"/>
-      <rect x="216" y="78" width="32" height="8" rx="4" fill="#fbe7cf"/><rect x="216" y="94" width="32" height="8" rx="4" fill="#fbe7cf"/>
-      <path d="M180 62l-12 -30" stroke="#5b4636" stroke-width="4" stroke-linecap="round"/>
-    </g>
-
-    <!-- floor lamp: it glows in the evening -->
-    <g transform="translate(1440 250)">
-      <circle class="lamp-glow" cx="60" cy="60" r="230" fill="url(#lampGlow)"/>
-      <path d="M10 70h100l-22 -66h-56z" fill="var(--shade)"/>
-      <rect x="56" y="70" width="8" height="330" fill="#5b4636"/>
-      <ellipse cx="60" cy="404" rx="46" ry="12" fill="#5b4636"/>
-    </g>
-
-    <!-- rug, armchair and a cup of tea -->
-    <ellipse cx="800" cy="790" rx="520" ry="70" fill="var(--rug)"/>
-    <ellipse cx="800" cy="790" rx="470" ry="52" fill="none" stroke="var(--rug-2)" stroke-width="10" stroke-dasharray="2 22" stroke-linecap="round"/>
-    <g transform="translate(1180 520)">
-      <rect x="0" y="40" width="260" height="150" rx="40" fill="var(--chair)"/>
-      <rect x="20" y="-40" width="220" height="140" rx="50" fill="var(--chair)"/>
-      <rect x="-20" y="60" width="60" height="110" rx="28" fill="var(--chair-dark)"/>
-      <rect x="220" y="60" width="60" height="110" rx="28" fill="var(--chair-dark)"/>
-      <rect x="40" y="90" width="180" height="50" rx="22" fill="var(--chair-dark)" opacity=".5"/>
-      <path d="M30 190v24M230 190v24" stroke="#5b4636" stroke-width="12" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(160 600)">
-      <rect x="0" y="0" width="200" height="22" rx="11" fill="var(--frame-dark)"/>
-      <path d="M30 22v110M170 22v110" stroke="var(--frame-dark)" stroke-width="12" stroke-linecap="round"/>
-      <path d="M70 -36h48v24a24 24 0 0 1 -48 0z" fill="#fff8e7"/>
-      <path d="M118 -30a12 12 0 0 1 0 24" fill="none" stroke="#fff8e7" stroke-width="6"/>
-      <ellipse cx="94" cy="-2" rx="40" ry="6" fill="#fff8e7"/>
-      <path class="steam" d="M86 -48c-8 -12 8 -18 0 -32M102 -50c-8 -12 8 -18 0 -32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-    </g>
-  </svg>
-  <div class="dusk" aria-hidden="true"></div>
-
+  <div class="room" aria-hidden="true">
+    <div class="room-day"></div>
+    <div class="room-night"></div>
+    <div class="window-light"></div>
+  </div>
   <header class="hud">
-    <div class="pill time" id="clock"></div>
-    <div class="hud-right">
-      <div class="pill hearts" id="hearts" title="Memories visited today"></div>
-      <button class="pill pill-btn" id="about-open" type="button" aria-label="How to play">?</button>
-      <button class="pill pill-btn" id="sound" type="button" aria-pressed="true">♪ Sound on</button>
-      <a class="pill pill-btn" href="care.html">Family page</a>
+    <div class="brand">
+      <span class="wordmark">Memory Lane</span>
+      <span id="hearts" class="home-label">Kamala's tablet</span>
     </div>
+    <time class="time" id="clock" aria-label="Current day and time"></time>
+    <nav class="hud-links" aria-label="Tablet settings">
+      <button id="sound" type="button" aria-pressed="true">Chimes on</button>
+      <button id="about-open" type="button">About this tablet</button>
+      <a href="care.html">Family page</a>
+    </nav>
   </header>
-
   <main class="play">
-    <section class="actor">
-      <div class="portrait">
-        <div id="face" class="face"></div>
-      </div>
-      <div class="nameplate"><span class="dot" aria-hidden="true"></span><span id="presence">Meera</span></div>
+    <h1 class="sr-only">Your time at home with Meera</h1>
+    <div class="wall-photos" aria-hidden="true">
+      <figure class="wall-photo"><img src="photos/suresh.jpg" alt=""></figure>
+      <figure class="wall-photo"><img src="photos/wedding.jpg" alt=""></figure>
+    </div>
+    <section class="actor" aria-label="Meera">
+      <div class="portrait"><div id="face" class="face"><span class="face-fallback">Meera</span></div></div>
+      <div class="nameplate"><span id="presence">Meera</span></div>
     </section>
-    <section id="stage" class="stage" aria-live="polite"></section>
+    <section id="stage" class="stage" aria-label="Photos and today's note" aria-live="polite" aria-atomic="true"></section>
   </main>
-
   <section class="dialogue" aria-label="Conversation">
     <div class="box">
-      <div class="speaker">MEERA</div>
+      <p class="speaker">Meera</p>
       <p id="you-said" class="you-said"></p>
-      <p id="caption" class="caption" aria-live="polite"></p>
-      <span class="more" aria-hidden="true">▼</span>
+      <p id="caption" class="caption" aria-live="polite" aria-atomic="true"></p>
     </div>
-    <div class="controls">
-      <button id="talk" class="big-btn" type="button"><span class="mic" aria-hidden="true"></span><span class="talk-label">Talk to Meera</span></button>
-      <div id="hints" class="hints" aria-label="Things to say"></div>
-    </div>
+    <div class="controls"><button id="talk" class="big-btn" type="button"><span class="talk-label">Talk to Meera</span></button></div>
+    <div id="hints" class="hints" aria-label="Things to say"></div>
     <p id="status" class="status" role="status"></p>
   </section>
-
-  <dialog id="about" class="title-screen">
+  <dialog id="about" class="title-screen" aria-labelledby="intro-title">
     <div class="title-card">
-      <p class="kicker">♥ a cozy companion</p>
-      <h1>Memory <span>Lane</span></h1>
+      <p class="book-label">A note before you begin</p>
+      <h2 id="intro-title">This is Kamala's tablet.</h2>
       <div class="cast">
-        <figure><img src="photos/kamala.jpg" alt=""><figcaption>Kamala, 78</figcaption></figure>
-        <p>Kamala lives with dementia. All day she asks who someone is, what day it is, where her husband went. <b>Meera</b> answers every time as kindly as the first, shows the photo, and follows what the family wrote about each person.</p>
+        <figure class="intro-photo"><img src="photos/kamala.jpg" alt="Kamala, the fictional person in this demonstration"><figcaption>Kamala, 78</figcaption></figure>
+        <p>Kamala lives in Mylapore, Chennai. She lives with dementia. Meera talks with her, brings out family photographs, and answers the same question with patience, every time.</p>
       </div>
-      <p class="how">Press <b>Talk to Meera</b>, then try:</p>
+      <p class="how">Select <strong>Talk to Meera</strong>, then try:</p>
       <ul class="try">
-        <li>“Who is Ravi?” <small>ask twice</small></li>
+        <li>“Who is Ravi?” <span>Ask twice.</span></li>
         <li>“What day is it?”</li>
-        <li>“Where is Suresh?” <small>her late husband</small></li>
+        <li>“Where is Suresh?” <span>Her late husband.</span></li>
         <li>“Can we play a game?”</li>
-        <li>“Talk to me in Tamil”</li>
+        <li>“Talk to me in Tamil.”</li>
       </ul>
-      <form method="dialog"><button class="big-btn start" type="submit" autofocus>▶ Start</button></form>
-      <p class="foot">Then visit the <a href="care.html">family page</a> to see Meera's notes.</p>
+      <form method="dialog"><button class="big-btn start" type="submit" autofocus>Go to the tablet</button></form>
+      <p class="foot">This is a fictional sample family. The <a href="care.html">family page</a> holds their memory book and Meera's notes.</p>
     </div>
   </dialog>
-
   <script type="module" src="app.js"></script>
 </body>
 </html>

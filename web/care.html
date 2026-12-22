@@ -4,16 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memory Lane: Family</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 56S6 40 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 34-26 34z%22 fill=%22%23e2674a%22/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ebe6d8'/%3E%3Ctext x='12' y='47' font-family='Georgia' font-size='46' fill='%233b4940'%3EM%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="care">
   <header class="top">
     <a class="mark" href="./">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56S6 40 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 34-26 34z"/></svg>
       Memory Lane
     </a>
     <a class="link" href="./" id="back">Back to the tablet</a>
@@ -45,7 +44,7 @@
       <div class="section-head">
         <div>
           <h2 id="album-h">The memory book</h2>
-          <p>The people, places and moments Meera can talk about. Each one can carry <b>guidance</b>, which Meera always follows, for example how to talk about someone who has passed away.</p>
+          <p>The people, places and moments Meera can talk about. Add a photo and a story, with guidance on how to speak about memories that need extra care.</p>
         </div>
       </div>
       <div class="album" id="album"></div>
@@ -64,25 +63,26 @@
     </section>
   </main>
 
-  <dialog class="editor" id="editor">
+  <dialog class="editor" id="editor" aria-labelledby="editor-title">
     <form method="dialog" id="editor-form">
-      <label class="photo-pick">
+      <div class="photo-pick">
         <figure class="print" style="--tilt:-2deg"><span id="editor-photo"></span><figcaption id="editor-caption"></figcaption></figure>
         <input type="file" accept="image/*" id="editor-file" hidden>
-        <span>Choose a photo</span>
-      </label>
+        <button type="button" class="btn ghost" id="choose-photo">Choose a photo</button>
+      </div>
       <div class="fields">
         <h2 id="editor-title">A memory</h2>
-        <label>Name <input name="name" required placeholder="Ravi, or Our wedding"></label>
+        <label>Name <input name="name" required placeholder="Ravi, or Our wedding" autofocus></label>
         <label>Who or what it is <input name="relation" placeholder="Your son"></label>
         <label>The story <small>A few sentences, in the words you'd use with them.</small>
           <textarea name="story" rows="4"></textarea>
         </label>
         <div class="guidance-box">
-          <label>Guidance for Meera <small>Optional. Meera always follows this. e.g. "He passed away in 2019. Don't say so; talk about happy times."</small>
+          <label>Guidance for Meera <small>Optional. Write how you would speak about this memory. For example: "He passed away in 2019. Don't say so; talk about happy times."</small>
             <textarea name="guidance" rows="3"></textarea>
           </label>
         </div>
+        <p id="editor-feedback" class="editor-feedback" role="alert"></p>
         <div class="editor-actions">
           <button type="button" class="btn danger" id="editor-remove">Remove</button>
           <div>

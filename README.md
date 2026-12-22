@@ -77,4 +77,4 @@ The sample family (Kamala, Ravi, Anjali, Suresh) is made up. Real photos added o
 
 ## Credits
 
-[Voqalize](https://voqalize.com) (voice, avatar, SDK), Google Gemini (the model), [Pipecat client](https://github.com/pipecat-ai/pipecat-client-web), Fraunces, Caveat and Atkinson Hyperlegible fonts (Google Fonts). Sample family photos from [Unsplash](https://unsplash.com) under the Unsplash License; the people in them are not the characters described. Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
+[Voqalize](https://voqalize.com) (voice, avatar, SDK), Google Gemini (the model), [Pipecat client](https://github.com/pipecat-ai/pipecat-client-web), Newsreader, Atkinson Hyperlegible and Caveat fonts (Google Fonts, SIL Open Font License). The day and night room paintings in `web/assets/` are AI-generated illustrations (OpenAI image generation); see `web/assets/ART-DIRECTION.md` for the prompts. Sample family photos from [Unsplash](https://unsplash.com) under the Unsplash License; the people in them are not the characters described. Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.

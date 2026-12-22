@@ -118,7 +118,8 @@ export function addLog(entry) {
 }
 
 export function clearLog() {
-  localStorage.removeItem(LOG_KEY);
+  // A missing key creates the sample journal. An empty array means cleared.
+  localStorage.setItem(LOG_KEY, "[]");
 }
 
 export const LANGUAGES = ["English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi"];
