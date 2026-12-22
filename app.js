@@ -21,21 +21,19 @@ let avatar = null;
 function daypart(h = new Date().getHours()) {
   return h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : h < 20 ? "evening" : "night";
 }
-const ICON = { morning: "☀", afternoon: "☀", evening: "☾", night: "☾" };
-
 function tick() {
   const now = new Date();
   const part = daypart();
   document.body.dataset.daypart = part;
   const time = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  $("clock").innerHTML = `<span class="icon">${ICON[part]}</span> ${now.toLocaleDateString("en-IN", { weekday: "long" })} · ${part} · <b>${time}</b>`;
+  $("clock").dateTime = now.toISOString();
+  $("clock").innerHTML = `<span>${now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</span><b>${part[0].toUpperCase() + part.slice(1)}, ${time}</b>`;
 }
 tick();
 setInterval(tick, 30_000);
 
 function renderHearts() {
-  const n = book.memories.length;
-  $("hearts").innerHTML = `<span class="icon">♥</span> ${visited.size} / ${n} memories`;
+  $("hearts").textContent = `${book.patient_name}'s tablet`;
 }
 renderHearts();
 
@@ -70,7 +68,7 @@ function chime() {
 $("sound").addEventListener("click", () => {
   soundOn = !soundOn;
   $("sound").setAttribute("aria-pressed", soundOn);
-  $("sound").textContent = soundOn ? "♪ Sound on" : "♪ Sound off";
+  $("sound").textContent = soundOn ? "Chimes on" : "Chimes off";
 });
 
 // ---- the dialogue box types like a game ----
@@ -79,10 +77,12 @@ let typing = 0;
 function typeOut(el, text) {
   const run = ++typing;
   el.textContent = "";
+  el.setAttribute("aria-busy", "true");
   document.body.classList.add("typing");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) {
     el.textContent = text;
+    el.setAttribute("aria-busy", "false");
     return document.body.classList.remove("typing");
   }
   let i = 0;
@@ -90,28 +90,30 @@ function typeOut(el, text) {
     if (run !== typing) return;
     el.textContent = text.slice(0, ++i);
     if (i < text.length) setTimeout(step, 28);
-    else document.body.classList.remove("typing");
+    else {
+      document.body.classList.remove("typing");
+      el.setAttribute("aria-busy", "false");
+    }
   };
   step();
 }
 
-// ---- cards on the stage ----
-
-const SPARKLES = `<span class="sparkles" aria-hidden="true">${"<i>✦</i>".repeat(6)}</span>`;
+// ---- photographs and calendar on the stage ----
 
 function show(html, { ding = true } = {}) {
   $("stage").innerHTML = html;
   if (ding) chime();
 }
 
-function card(m, { hidden = false, small = false } = {}) {
+function card(m, { hidden = false } = {}) {
   return `
-    <article class="card ${small ? "small" : ""} ${hidden ? "mystery" : ""} ${m.id === "wedding" ? "sepia" : ""}">
-      <div class="card-top">${hidden ? "? ? ?" : `✦ ${escapeHTML(m.name)} ✦`}</div>
-      <div class="card-photo">${photoHTML(m, "card-img")}</div>
-      <div class="card-sub">${hidden ? "Who is this?" : escapeHTML(m.relation)}</div>
-      ${small ? "" : SPARKLES}
-    </article>`;
+    <figure class="memory-print ${hidden ? "mystery" : ""} ${m.id === "wedding" ? "sepia" : ""}">
+      <div class="memory-photo">${photoHTML(hidden ? { ...m, name: "A photograph from your memory book" } : m, "memory-img")}</div>
+      <figcaption class="memory-caption">
+        <h2 class="memory-name">${hidden ? "Who is this?" : escapeHTML(m.name)}</h2>
+        ${hidden ? "" : `<p class="memory-relation">${escapeHTML(m.relation)}</p>`}
+      </figcaption>
+    </figure>`;
 }
 
 function showMemory({ memory_id, reveal }) {
@@ -121,30 +123,28 @@ function showMemory({ memory_id, reveal }) {
     visited.add(memory_id);
     renderHearts();
   }
-  show(`<div class="deal one">${card(m, { hidden: !reveal })}</div>`);
+  $("stage").dataset.view = "memory";
+  show(`<div class="memory-display">${card(m, { hidden: !reveal })}</div>`);
 }
 
 function showFamily() {
   book.memories.forEach((m) => visited.add(m.id));
   renderHearts();
-  show(`<div class="deal hand">${book.memories.map((m, i) => `<div style="--i:${i}">${card(m, { small: true })}</div>`).join("")}</div>`);
+  $("stage").dataset.view = "family";
+  show(`<section class="family-album" aria-labelledby="family-heading"><h2 id="family-heading" class="album-heading">Your memory book</h2>${book.memories.length ? `<div class="family-prints">${book.memories.map((m) => card(m)).join("")}</div>` : `<p>There are no photographs in your memory book yet. Your family can add some for you.</p>`}</section>`);
 }
 
 function showToday({ ding = true } = {}) {
   const now = new Date();
+  $("stage").dataset.view = "today";
   show(
-    `<div class="deal one">
-      <article class="card today-card">
-        <div class="card-top">✦ TODAY ✦</div>
-        <div class="cal">
-          <div class="cal-month">${now.toLocaleDateString("en-IN", { month: "long" })}</div>
-          <div class="cal-day">${now.getDate()}</div>
-          <div class="cal-week">${now.toLocaleDateString("en-IN", { weekday: "long" })}</div>
-        </div>
-        <p class="card-story">${escapeHTML(book.today)}</p>
-        ${SPARKLES}
-      </article>
-    </div>`,
+    `<article class="calendar" aria-label="Today's calendar and family note">
+      <p class="calendar-shop">A day at home</p>
+      <p class="calendar-month">${now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>
+      <p class="calendar-day">${now.getDate()}</p>
+      <h2 class="calendar-week">${now.toLocaleDateString("en-IN", { weekday: "long" })}</h2>
+      <p class="calendar-note"><span class="calendar-note-label">A note from your family</span>${escapeHTML(book.today)}</p>
+    </article>`,
     { ding },
   );
 }
