@@ -7,59 +7,142 @@ function save() {
   try {
     saveBook(book);
     $("saved").textContent = "Saved";
+    setTimeout(() => ($("saved").textContent = ""), 1500);
+    return true;
   } catch {
-    $("saved").textContent = "Not saved: this device is out of space. Try smaller photos.";
+    $("saved").textContent = "Not saved: this device is out of space. Try a smaller photo.";
+    return false;
   }
 }
 
-function renderTop() {
-  $("patient_name").value = book.patient_name;
-  $("language").innerHTML = LANGUAGES.map((l) => `<option ${l === book.language ? "selected" : ""}>${l}</option>`).join("");
-  $("today").value = book.today;
+// ---- hero ----
+
+function renderHero() {
+  $("hero-photo").src = book.patient_photo || "photos/kamala.jpg";
+  $("hero-name").textContent = book.patient_name;
+  $("hero-title").textContent = `${book.patient_name}'s memory book`;
+  $("back").textContent = `Back to ${book.patient_name}'s tablet`;
+  const visit = loadLog().find((e) => e.kind === "visit");
+  $("hero-sub").textContent = visit
+    ? `Last talked with Meera ${when(visit.at)}.`
+    : `Meera hasn't talked with ${book.patient_name} yet.`;
 }
 
-function renderMemories() {
-  $("memories").innerHTML = "";
-  for (const m of book.memories) {
-    const form = $("memory-form").content.firstElementChild.cloneNode(true);
-    form.querySelector(".photo-slot").innerHTML = photoHTML(m, "edit-photo");
-    for (const key of ["name", "relation", "story", "guidance"]) {
-      form.elements[key].value = m[key] ?? "";
-      form.elements[key].addEventListener("input", (e) => {
-        m[key] = e.target.value;
-        save();
-      });
-    }
-    form.querySelector("input[type=file]").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      m.photo = await shrink(file);
-      form.querySelector(".photo-slot").innerHTML = photoHTML(m, "edit-photo");
-      save();
-    });
-    form.querySelector(".remove").addEventListener("click", () => {
-      if (!confirm(`Remove ${m.name || "this memory"}?`)) return;
-      book.memories = book.memories.filter((x) => x !== m);
-      save();
-      renderMemories();
-    });
-    $("memories").append(form);
-  }
+function when(iso) {
+  const d = new Date(iso);
+  const today = new Date().toDateString() === d.toDateString();
+  const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  return today ? `today at ${time}` : `${d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })} at ${time}`;
 }
 
-function renderLog() {
+// ---- journal ----
+
+const LABEL = { repeat: "Asked again", distress: "Upset", confusion: "Confused", asked_for: "Asked for", need: "Needs", joy: "Happy", other: "Note", visit: "Visit" };
+
+function renderJournal() {
   const log = loadLog();
-  $("log").innerHTML = log.length
-    ? log
-        .map(
-          (e) => `<li class="k-${escapeHTML(e.kind)}"><time>${new Date(e.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</time><span class="kind">${escapeHTML(e.kind.replace("_", " "))}</span>${escapeHTML(e.text)}</li>`,
-        )
-        .join("")
-    : `<li class="empty">Nothing yet. Notes appear after a talk with Meera.</li>`;
+  const week = log.filter((e) => Date.now() - new Date(e.at) < 7 * 864e5);
+  const count = (...kinds) => week.filter((e) => kinds.includes(e.kind)).length;
+  $("tiles").innerHTML = `
+    <div class="tile repeat"><b>${count("repeat")}</b><span>questions asked again this week</span></div>
+    <div class="tile comfort"><b>${count("distress", "confusion", "need", "asked_for")}</b><span>moments that needed comfort</span></div>
+    <div class="tile joy"><b>${count("joy")}</b><span>happy moments</span></div>`;
+
+  if (!log.length) {
+    $("journal").innerHTML = `<p class="journal-empty">Nothing yet. After ${escapeHTML(book.patient_name)} talks with Meera, what came up appears here.</p>`;
+    return;
+  }
+  let day = "";
+  const rows = [];
+  for (const e of log) {
+    const d = new Date(e.at);
+    const label = d.toDateString() === new Date().toDateString() ? "Today" : d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+    if (label !== day) rows.push(`<li class="day">${(day = label)}</li>`);
+    rows.push(`
+      <li class="entry k-${escapeHTML(e.kind)}">
+        <time>${d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time>
+        <span class="what"><span class="tag">${LABEL[e.kind] ?? escapeHTML(e.kind)}</span>${escapeHTML(e.text)}</span>
+      </li>`);
+  }
+  $("journal").innerHTML = `<ul class="journal">${rows.join("")}</ul>`;
 }
+
+// ---- album ----
+
+const TILTS = [-2, 1.5, -1, 2.5, -2.5, 1, -1.5, 2];
+
+function renderAlbum() {
+  $("album").innerHTML =
+    book.memories
+      .map(
+        (m, i) => `
+      <button class="print" type="button" data-id="${escapeHTML(m.id)}" style="--tilt:${TILTS[i % TILTS.length]}deg">
+        ${photoHTML(m, "print-photo")}
+        ${m.guidance ? `<span class="guided">Guided</span>` : ""}
+        <figcaption>${escapeHTML(m.name || "Untitled")}</figcaption>
+        <span class="sub">${escapeHTML(m.relation)}</span>
+      </button>`,
+      )
+      .join("") + `<button class="add-card" type="button" id="add"><b>+</b>Add a memory</button>`;
+}
+
+$("album").addEventListener("click", (e) => {
+  if (e.target.closest("#add")) return openEditor(null);
+  const card = e.target.closest(".print");
+  if (card) openEditor(book.memories.find((m) => m.id === card.dataset.id));
+});
+
+// ---- editor ----
+
+let editing = null;
+let draftPhoto = "";
+
+function openEditor(m) {
+  editing = m;
+  const form = $("editor-form");
+  form.reset();
+  for (const key of ["name", "relation", "story", "guidance"]) form.elements[key].value = m?.[key] ?? "";
+  draftPhoto = m?.photo ?? "";
+  $("editor-title").textContent = m ? `Editing ${m.name}` : "A new memory";
+  $("editor-remove").hidden = !m;
+  paintEditorPhoto();
+  $("editor").showModal();
+}
+
+function paintEditorPhoto() {
+  const name = $("editor-form").elements.name.value || "?";
+  $("editor-photo").innerHTML = photoHTML({ id: editing?.id ?? "new", name, photo: draftPhoto }, "print-photo");
+  $("editor-caption").textContent = name;
+}
+
+$("editor-form").elements.name.addEventListener("input", paintEditorPhoto);
+$("editor-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  draftPhoto = await shrink(file);
+  paintEditorPhoto();
+});
+
+$("editor-form").addEventListener("submit", () => {
+  const f = $("editor-form").elements;
+  const fields = { name: f.name.value.trim(), relation: f.relation.value.trim(), story: f.story.value.trim(), guidance: f.guidance.value.trim(), photo: draftPhoto };
+  if (editing) Object.assign(editing, fields);
+  else book.memories.push({ id: `m${Date.now().toString(36)}`, ...fields });
+  save();
+  renderAlbum();
+});
+
+$("editor-cancel").addEventListener("click", () => $("editor").close());
+$("editor-remove").addEventListener("click", () => {
+  if (!editing || !confirm(`Remove ${editing.name || "this memory"} from the book?`)) return;
+  book.memories = book.memories.filter((m) => m !== editing);
+  save();
+  renderAlbum();
+  $("editor").close();
+});
 
 // Photos are kept small so a whole family fits in the device's storage.
-async function shrink(file, max = 640) {
+async function shrink(file, max = 720) {
   const img = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(img.width, img.height));
   const canvas = document.createElement("canvas");
@@ -69,37 +152,48 @@ async function shrink(file, max = 640) {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
+// ---- settings ----
+
+function renderSettings() {
+  $("patient_name").value = book.patient_name;
+  $("language").innerHTML = LANGUAGES.map((l) => `<option ${l === book.language ? "selected" : ""}>${l}</option>`).join("");
+  $("today").value = book.today;
+}
+
 for (const key of ["patient_name", "language", "today"]) {
   $(key).addEventListener("input", (e) => {
     book[key] = e.target.value;
     save();
+    if (key === "patient_name") renderHero();
   });
 }
 
-$("add").addEventListener("click", () => {
-  book.memories.push({ id: `m${Date.now().toString(36)}`, name: "", relation: "", story: "", guidance: "", photo: "" });
-  save();
-  renderMemories();
-  $("memories").lastElementChild.elements.name.focus();
-});
-
 $("clear-log").addEventListener("click", () => {
+  if (!confirm("Clear all of Meera's notes?")) return;
   clearLog();
-  renderLog();
+  renderJournal();
+  renderHero();
 });
 
 $("reset").addEventListener("click", () => {
   if (!confirm("Replace everything with the sample family?")) return;
   resetBook();
   book = loadBook();
-  renderTop();
-  renderMemories();
+  renderAll();
 });
 
-// The patient's tablet writes the log; refresh when this tab comes back.
-addEventListener("storage", renderLog);
-addEventListener("focus", renderLog);
+function renderAll() {
+  renderHero();
+  renderJournal();
+  renderAlbum();
+  renderSettings();
+}
 
-renderTop();
-renderMemories();
-renderLog();
+// The tablet writes the notes; refresh when this tab comes back into view.
+addEventListener("storage", renderAll);
+addEventListener("focus", () => {
+  renderJournal();
+  renderHero();
+});
+
+renderAll();

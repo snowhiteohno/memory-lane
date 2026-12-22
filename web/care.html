@@ -4,64 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memory Lane: Family</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M10 58V30a22 22 0 0 1 44 0v28z%22 fill=%22%23c2562e%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23b5532f%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="care">
-  <header class="bar">
-    <div class="brand">Memory Lane <span>Family page</span></div>
-    <a class="care-link" href="index.html">Back to Meera</a>
+  <header class="top">
+    <a class="mark" href="./">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z"/></svg>
+      Memory Lane
+    </a>
+    <a class="link" href="./" id="back">Back to the tablet</a>
   </header>
 
   <main class="care-main">
-    <section class="panel">
-      <h2>Who Meera is talking to</h2>
-      <div class="row">
+    <section class="hero">
+      <figure class="print" style="--tilt:-3deg"><img class="print-photo" id="hero-photo" alt=""><figcaption id="hero-name"></figcaption></figure>
+      <div>
+        <p class="eyebrow">Family page</p>
+        <h1 id="hero-title"></h1>
+        <p id="hero-sub"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="journal-h">
+      <div class="section-head">
+        <div>
+          <h2 id="journal-h">What came up</h2>
+          <p>Meera keeps quiet notes for you: questions asked again and again, moments that needed comfort, and happy ones. Kamala never sees these.</p>
+        </div>
+        <button id="clear-log" class="btn ghost" type="button">Clear notes</button>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div id="journal"></div>
+    </section>
+
+    <section aria-labelledby="album-h">
+      <div class="section-head">
+        <div>
+          <h2 id="album-h">The memory book</h2>
+          <p>The people, places and moments Meera can talk about. Each one can carry <b>guidance</b>, which Meera always follows, for example how to talk about someone who has passed away.</p>
+        </div>
+      </div>
+      <div class="album" id="album"></div>
+    </section>
+
+    <section aria-labelledby="settings-h">
+      <div class="section-head"><h2 id="settings-h">About today</h2><span class="saved" id="saved" role="status"></span></div>
+      <div class="settings">
         <label>Their name <input id="patient_name" autocomplete="off"></label>
-        <label>Language <select id="language"></select></label>
+        <label>Language Meera speaks <select id="language"></select></label>
+        <label class="wide">Today <small>Where they are, who is coming, what is planned. Meera reads this when they ask what day it is.</small>
+          <textarea id="today" rows="3"></textarea>
+        </label>
       </div>
-      <label>Today (where they are, who is coming, what is planned)
-        <textarea id="today" rows="3"></textarea>
-      </label>
+      <p><button id="reset" class="btn ghost" type="button">Start again with the sample family</button></p>
     </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2>The memory book</h2>
-        <button id="add" class="btn">Add a memory</button>
-      </div>
-      <p class="hint">People, places and moments. The <b>guidance</b> tells Meera how to talk about each one, for example a loved one who has passed away.</p>
-      <div id="memories" class="memories"></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2>What came up</h2>
-        <button id="clear-log" class="btn ghost">Clear</button>
-      </div>
-      <p class="hint">Meera leaves quiet notes here: questions asked again and again, moments of confusion or distress, and happy ones.</p>
-      <ul id="log" class="log"></ul>
-    </section>
-
-    <p class="footer-actions"><button id="reset" class="btn ghost">Reset to the sample family</button> <span id="saved" class="saved" role="status"></span></p>
   </main>
 
-  <template id="memory-form">
-    <form class="memory-edit">
-      <label class="photo-pick"><span class="photo-slot"></span><input type="file" accept="image/*" hidden><span class="photo-hint">Change photo</span></label>
+  <dialog class="editor" id="editor">
+    <form method="dialog" id="editor-form">
+      <label class="photo-pick">
+        <figure class="print" style="--tilt:-2deg"><span id="editor-photo"></span><figcaption id="editor-caption"></figcaption></figure>
+        <input type="file" accept="image/*" id="editor-file" hidden>
+        <span>Choose a photo</span>
+      </label>
       <div class="fields">
-        <div class="row">
-          <label>Name <input name="name" required></label>
-          <label>Who they are <input name="relation"></label>
+        <h2 id="editor-title">A memory</h2>
+        <label>Name <input name="name" required placeholder="Ravi, or Our wedding"></label>
+        <label>Who or what it is <input name="relation" placeholder="Your son"></label>
+        <label>The story <small>A few sentences, in the words you'd use with them.</small>
+          <textarea name="story" rows="4"></textarea>
+        </label>
+        <div class="guidance-box">
+          <label>Guidance for Meera <small>Optional. Meera always follows this. e.g. "He passed away in 2019. Don't say so; talk about happy times."</small>
+            <textarea name="guidance" rows="3"></textarea>
+          </label>
         </div>
-        <label>The story <textarea name="story" rows="3"></textarea></label>
-        <label>Guidance for Meera <textarea name="guidance" rows="2" placeholder="Optional. e.g. He passed away in 2019; don't say so, talk about happy times."></textarea></label>
-        <button type="button" class="btn ghost remove">Remove</button>
+        <div class="editor-actions">
+          <button type="button" class="btn danger" id="editor-remove">Remove</button>
+          <div>
+            <button type="button" class="btn ghost" id="editor-cancel">Cancel</button>
+            <button type="submit" class="btn">Save</button>
+          </div>
+        </div>
       </div>
     </form>
-  </template>
+  </dialog>
 
   <script type="module" src="care.js"></script>
 </body>

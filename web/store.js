@@ -1,11 +1,12 @@
 // The memory book lives on this device (the patient's tablet), in localStorage.
 // ponytail: single-device storage; move to a small backend if family members edit from their own phones.
 
-const KEY = "memory-lane-book";
+const KEY = "memory-lane-book-v2";
 const LOG_KEY = "memory-lane-log";
 
 const SEED = {
   patient_name: "Kamala",
+  patient_photo: "photos/kamala.jpg",
   language: "English",
   today: "You are at home in Mylapore, Chennai. Your granddaughter Anjali is visiting at five in the evening. Lunch is sambar rice at one.",
   memories: [
@@ -15,7 +16,7 @@ const SEED = {
       relation: "Your son",
       story: "Ravi is your elder son. He is an engineer in Bengaluru and calls you every Sunday. As a boy he loved your filter coffee and cricket on the terrace.",
       guidance: "",
-      photo: "",
+      photo: "photos/ravi.jpg",
     },
     {
       id: "anjali",
@@ -23,7 +24,7 @@ const SEED = {
       relation: "Your granddaughter, Ravi's daughter",
       story: "Anjali is nineteen and studies medicine. You taught her to make kolams every Pongal. She is visiting today.",
       guidance: "She loves it when Kamala asks about college.",
-      photo: "",
+      photo: "photos/anjali.jpg",
     },
     {
       id: "suresh",
@@ -31,15 +32,15 @@ const SEED = {
       relation: "Your husband",
       story: "You married Suresh in 1971 in Madurai. He was a schoolteacher who sang old Tamil film songs while cooking on Sundays.",
       guidance: "Suresh passed away in 2019. Do not tell her he died; it is new grief every time. Talk about him warmly in the past tense of happy memories, then gently move to Anjali's visit.",
-      photo: "",
+      photo: "photos/suresh.jpg",
     },
     {
       id: "wedding",
       name: "Your wedding",
       relation: "Madurai, 1971",
-      story: "Your wedding at the Meenakshi temple hall. You wore your mother's green silk saree, and it rained just as the nadaswaram started.",
+      story: "Your wedding at the Meenakshi temple hall. You wore your mother's red and gold Kanjivaram silk, and it rained just as the nadaswaram started.",
       guidance: "",
-      photo: "",
+      photo: "photos/wedding.jpg",
     },
     {
       id: "lata",
@@ -47,7 +48,15 @@ const SEED = {
       relation: "Your best friend from next door",
       story: "Lata lived next door for thirty years. You two went to the Mylapore temple every Friday and shared murukku.",
       guidance: "Lata moved to Pune to live with her daughter. If Kamala wants to visit her, say she is with her daughter and offer to look at the temple photo instead.",
-      photo: "",
+      photo: "photos/lata.jpg",
+    },
+    {
+      id: "temple",
+      name: "Friday temple visits",
+      relation: "Kapaleeshwarar temple, Mylapore",
+      story: "Every Friday you and Lata walked to the Kapaleeshwarar temple, bought jasmine at the gate, and sat by the tank talking until the lamps were lit.",
+      guidance: "",
+      photo: "photos/temple.jpg",
     },
   ],
 };
@@ -68,9 +77,33 @@ export function resetBook() {
   localStorage.removeItem(KEY);
 }
 
+// Yesterday's notes for the sample family, so the family page shows what a day looks like.
+function sampleLog() {
+  const at = (h, m) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  };
+  return [
+    { at: at(18, 40), kind: "joy", text: "Sang along when Meera talked about Suresh's Sunday songs." },
+    { at: at(18, 31), kind: "asked_for", text: "Asked when Suresh is coming home for dinner. Talked about the songs he sang instead." },
+    { at: at(18, 30), kind: "visit", text: "Talked with Meera" },
+    { at: at(11, 22), kind: "repeat", text: "Asked about Ravi (3 times this visit)" },
+    { at: at(11, 15), kind: "confusion", text: "Thought she had to get ready for school duty. Calmed down looking at the temple photo." },
+    { at: at(11, 10), kind: "visit", text: "Talked with Meera" },
+  ];
+}
+
 export function loadLog() {
   try {
-    return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    const raw = localStorage.getItem(LOG_KEY);
+    if (raw === null) {
+      const seed = sampleLog();
+      localStorage.setItem(LOG_KEY, JSON.stringify(seed));
+      return seed;
+    }
+    return JSON.parse(raw);
   } catch {
     return [];
   }

@@ -51,7 +51,7 @@ Meera follows that guidance, and quietly leaves the family a log of what came up
  └────────────────────┘
 ```
 
-- `web/`: plain HTML, CSS and ES modules, no build step. The memory book lives on the device (`localStorage`); photos never leave it, and only the words are sent to the brain in the session's `init`.
+- `web/`: plain HTML, CSS and ES modules, no build step. The room's light follows the time of day (morning, afternoon, dusk, night), itself an orientation cue for someone who has lost track of time. The memory book lives on the device (`localStorage`); photos never leave it, and only the words are sent to the brain in the session's `init`.
 - `brain/brain.py`: one `GeminiBrain` subclass. The memory book and each memory's guidance are folded into the system prompt at session start; tools put things on screen.
 - `brain/test_brain.py`: drives the real brain in text over the real wire (Voqalize's conformance driver) and checks that a repeated question is logged and that Meera never tells Kamala her husband died.
 
@@ -77,4 +77,4 @@ The sample family (Kamala, Ravi, Anjali, Suresh) is made up. Real photos added o
 
 ## Credits
 
-[Voqalize](https://voqalize.com) (voice, avatar, SDK), Google Gemini (the model), [Pipecat client](https://github.com/pipecat-ai/pipecat-client-web), Fraunces and Atkinson Hyperlegible fonts (Google Fonts). Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
+[Voqalize](https://voqalize.com) (voice, avatar, SDK), Google Gemini (the model), [Pipecat client](https://github.com/pipecat-ai/pipecat-client-web), Fraunces, Caveat and Atkinson Hyperlegible fonts (Google Fonts). Sample family photos from [Unsplash](https://unsplash.com) under the Unsplash License; the people in them are not the characters described. Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
