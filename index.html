@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Lane</title>
+  <meta name="description" content="A patient voice companion for people living with dementia, built on Voqalize.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23b5532f%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "@pipecat-ai/client-js": "https://esm.sh/@pipecat-ai/client-js@1.20.0",
+      "@voqalize/client-transport": "https://esm.sh/@voqalize/client-transport@0.5.0?external=@pipecat-ai/client-js",
+      "@voqalize/avatar": "https://esm.sh/@voqalize/avatar@0.9.1"
+    }
+  }
+  </script>
+</head>
+<body class="patient">
+  <header class="bar">
+    <div class="brand">Memory Lane</div>
+    <a class="care-link" href="care.html">Family page</a>
+  </header>
+
+  <main class="room">
+    <section class="companion">
+      <div id="face" class="face"></div>
+      <p id="caption" class="caption" aria-live="polite">Press the button and say hello to Meera.</p>
+      <button id="talk" class="talk">Talk to Meera</button>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section id="stage" class="stage" aria-live="polite"></section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
